@@ -1,5 +1,11 @@
+import '@mantine/core/styles.css'
+import { MantineProvider } from '@mantine/core'
 import App from './App.jsx'
 
 export default async function initializeApplication(_socket) {
-  return <App />
+  return (
+    <MantineProvider>
+      <App />
+    </MantineProvider>
+  )
 }

@@ -1,3 +1,5 @@
-const App = () => <h1>Hexlet Chat</h1>
+import AppRouter from './router.jsx'
+
+const App = () => <AppRouter />
 
 export default App

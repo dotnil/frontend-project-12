@@ -9,9 +9,9 @@ export default async function initializeApplication(_socket) {
 
   return (
     <MantineProvider>
-      <AuthStoreContext.Provider value={authStore}>
+      <AuthStoreContext value={authStore}>
         <App />
-      </AuthStoreContext.Provider>
+      </AuthStoreContext>
     </MantineProvider>
   )
 }

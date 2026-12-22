@@ -1,11 +1,17 @@
-import { Container, List, Stack, Text, Title } from '@mantine/core'
+import { useEffect } from 'react'
+import { Container, Grid, Stack, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { getChannels } from '../api-client/channels.js'
 import { getMessages } from '../api-client/messages.js'
+import ChannelsList from '../components/ChannelsList.jsx'
+import ChatPanel from '../components/ChatPanel.jsx'
 import { useAuthStore } from '../stores/authStoreContext.js'
+import { useChatStore } from '../stores/chatStoreContext.js'
 
 const ChatPage = () => {
   const token = useAuthStore((state) => state.token)
+  const selectedChannelId = useChatStore((state) => state.selectedChannelId)
+  const setSelectedChannelId = useChatStore((state) => state.setSelectedChannelId)
   const channelsQuery = useQuery({
     queryKey: ['channels'],
     queryFn: ({ signal }) => getChannels(token, signal),
@@ -15,32 +21,46 @@ const ChatPage = () => {
     queryFn: ({ signal }) => getMessages(token, signal),
   })
 
+  const channels = channelsQuery.data
+  const activeChannel = channels?.find((channel) => channel.id === selectedChannelId)
+  const messages = messagesQuery.data?.filter((message) => message.channelId === activeChannel?.id)
+
+  useEffect(() => {
+    if (selectedChannelId !== null || !channels) {
+      return
+    }
+
+    const defaultChannel =
+      channels.find((channel) => channel.name === 'general' && !channel.removable) ??
+      channels.find((channel) => !channel.removable)
+
+    if (defaultChannel) {
+      setSelectedChannelId(defaultChannel.id)
+    }
+  }, [channels, selectedChannelId, setSelectedChannelId])
+
   return (
     <Container>
       <Stack>
         <Title>Hexlet Chat</Title>
-        {channelsQuery.isPending && <Text component='output'>Загрузка каналов...</Text>}
-        {channelsQuery.isError && <Text role='alert'>Не удалось загрузить каналы</Text>}
-        {channelsQuery.data && (
-          <List>
-            {channelsQuery.data.map((channel) => (
-              <List.Item key={channel.id}># {channel.name}</List.Item>
-            ))}
-          </List>
-        )}
-        <Title order={2}>Сообщения</Title>
-        {messagesQuery.isPending && <Text component='output'>Загрузка сообщений...</Text>}
-        {messagesQuery.isError && <Text role='alert'>Не удалось загрузить сообщения</Text>}
-        {messagesQuery.data?.length === 0 && <Text>Сообщений пока нет</Text>}
-        {messagesQuery.data?.length > 0 && (
-          <List>
-            {messagesQuery.data.map((message) => (
-              <List.Item key={message.id}>
-                {message.username}: {message.body}
-              </List.Item>
-            ))}
-          </List>
-        )}
+        <Grid>
+          <Grid.Col span={4}>
+            <ChannelsList
+              channels={channels}
+              selectedChannelId={selectedChannelId}
+              isPending={channelsQuery.isPending}
+              isError={channelsQuery.isError}
+            />
+          </Grid.Col>
+          <Grid.Col span={8}>
+            <ChatPanel
+              channel={activeChannel}
+              messages={messages}
+              isPending={messagesQuery.isPending}
+              isError={messagesQuery.isError}
+            />
+          </Grid.Col>
+        </Grid>
       </Stack>
     </Container>
   )

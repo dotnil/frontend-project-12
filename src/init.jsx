@@ -4,9 +4,12 @@ import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-qu
 import App from './App.jsx'
 import { createAuthStore } from './stores/authStore.js'
 import { AuthStoreContext } from './stores/authStoreContext.js'
+import { createChatStore } from './stores/chatStore.js'
+import { ChatStoreContext } from './stores/chatStoreContext.js'
 
 export default async function initializeApplication(_socket) {
   const authStore = createAuthStore()
+  const chatStore = createChatStore()
   const queryClient = new QueryClient({
     queryCache: new QueryCache({
       onError: (error) => {
@@ -26,6 +29,7 @@ export default async function initializeApplication(_socket) {
   authStore.subscribe((state, previousState) => {
     if (state.token !== previousState.token) {
       queryClient.clear()
+      chatStore.getState().resetChat()
     }
   })
 
@@ -33,7 +37,9 @@ export default async function initializeApplication(_socket) {
     <MantineProvider>
       <QueryClientProvider client={queryClient}>
         <AuthStoreContext value={authStore}>
-          <App />
+          <ChatStoreContext value={chatStore}>
+            <App />
+          </ChatStoreContext>
         </AuthStoreContext>
       </QueryClientProvider>
     </MantineProvider>

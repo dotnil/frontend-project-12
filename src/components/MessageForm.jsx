@@ -1,21 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
+import { useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createMessage } from '../api-client/messages.js'
+import { refreshMessageCache } from '../refreshMessageCache.js'
 import { useAuthStore } from '../stores/authStoreContext.js'
 
 const MessageForm = ({ channelId }) => {
-  const [draft, setDraft] = useState('')
+  const form = useForm({ mode: 'controlled', initialValues: { body: '' } })
   const inputRef = useRef(null)
   const submitting = useRef(false)
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const queryClient = useQueryClient()
-  const { mutate, isPending, isError } = useMutation({
+  const { mutate, isPending, isError, error } = useMutation({
     mutationFn: (message) => createMessage(token, message),
+    networkMode: 'always',
+    retry: false,
     onSuccess: async () => {
-      setDraft('')
-      await queryClient.invalidateQueries({ queryKey: ['messages'] })
+      form.reset()
+      await refreshMessageCache(queryClient)
     },
     onSettled: () => {
       submitting.current = false
@@ -28,33 +32,30 @@ const MessageForm = ({ channelId }) => {
     }
   }, [channelId, isPending])
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
-
-    if (!draft.trim() || !channelId || isPending || submitting.current) {
+  const handleSubmit = ({ body }) => {
+    if (!body.trim() || !channelId || isPending || submitting.current) {
       return
     }
 
     submitting.current = true
-    mutate({ body: draft, channelId, username })
+    mutate({ body, channelId, username })
   }
 
   return (
-    <Stack component='form' onSubmit={handleSubmit}>
+    <Stack component='form' onSubmit={(event) => form.onSubmit(handleSubmit)(event)}>
       <TextInput
         ref={inputRef}
         label='Новое сообщение'
-        value={draft}
-        onChange={(event) => setDraft(event.currentTarget.value)}
         disabled={isPending}
+        {...form.getInputProps('body')}
       />
       {isError && (
         <Text c='red' role='alert'>
-          Не удалось отправить сообщение
+          {error?.name === 'NetworkError' ? 'Ошибка соединения' : 'Не удалось отправить сообщение'}
         </Text>
       )}
       <Group>
-        <Button type='submit' loading={isPending} disabled={!channelId || !draft.trim()}>
+        <Button type='submit' loading={isPending} disabled={!channelId || !form.values.body.trim()}>
           Отправить
         </Button>
       </Group>

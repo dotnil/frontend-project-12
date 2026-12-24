@@ -8,16 +8,30 @@ export const requestJson = async (path, { method = 'GET', token, body, signal } 
     headers['Content-Type'] = 'application/json'
   }
 
-  const response = await fetch(path, {
+  const options = {
     method,
     headers,
     signal,
     ...(body !== undefined && { body: JSON.stringify(body) }),
-  })
+  }
+  let response
+  try {
+    response = await fetch(path, options)
+  } catch (error) {
+    if (error instanceof TypeError && !(signal?.aborted && error === signal.reason)) {
+      const networkError = new Error('Network request failed', { cause: error })
+      networkError.name = 'NetworkError'
+      throw networkError
+    }
+    throw error
+  }
 
   if (!response.ok) {
     const error = new Error('Request failed')
     error.status = response.status
+    if (response.status === 401) {
+      error.name = 'UnauthorizedError'
+    }
     throw error
   }
 

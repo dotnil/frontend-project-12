@@ -1,4 +1,5 @@
-import { Button, Group, List, Stack, Text, TextInput, Title } from '@mantine/core'
+import { List, Stack, Text, Title } from '@mantine/core'
+import MessageForm from './MessageForm.jsx'
 
 const ChatPanel = ({ channel, messages, isPending, isError }) => (
   <Stack>
@@ -16,14 +17,7 @@ const ChatPanel = ({ channel, messages, isPending, isError }) => (
         ))}
       </List>
     )}
-    <Stack component='form' onSubmit={(event) => event.preventDefault()}>
-      <TextInput label='Новое сообщение' />
-      <Group>
-        <Button type='submit' disabled>
-          Отправить
-        </Button>
-      </Group>
-    </Stack>
+    <MessageForm channelId={channel?.id} />
   </Stack>
 )
 

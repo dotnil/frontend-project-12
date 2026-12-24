@@ -30,9 +30,9 @@ const LoginPage = () => {
         setAuth(user)
         navigate('/', { replace: true })
       } catch (requestError) {
-        if (requestError.status === 401) {
+        if (requestError.name === 'UnauthorizedError') {
           setError('Неверные имя пользователя или пароль')
-        } else if (requestError instanceof TypeError) {
+        } else if (requestError.name === 'NetworkError') {
           setError('Ошибка соединения')
         } else {
           setError('Не удалось выполнить вход')

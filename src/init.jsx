@@ -7,7 +7,7 @@ import { AuthStoreContext } from './stores/authStoreContext.js'
 import { createChatStore } from './stores/chatStore.js'
 import { ChatStoreContext } from './stores/chatStoreContext.js'
 
-export default async function initializeApplication(_socket) {
+export default async function initializeApplication(socket) {
   const authStore = createAuthStore()
   const chatStore = createChatStore()
   const queryClient = new QueryClient({
@@ -38,7 +38,7 @@ export default async function initializeApplication(_socket) {
       <QueryClientProvider client={queryClient}>
         <AuthStoreContext value={authStore}>
           <ChatStoreContext value={chatStore}>
-            <App />
+            <App socket={socket} />
           </ChatStoreContext>
         </AuthStoreContext>
       </QueryClientProvider>

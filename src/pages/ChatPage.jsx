@@ -3,6 +3,7 @@ import { Box, Container, Flex, Stack, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { getChannels } from '../api-client/channels.js'
 import { getMessages } from '../api-client/messages.js'
+import ChannelModals from '../components/ChannelModals.jsx'
 import ChannelsList from '../components/ChannelsList.jsx'
 import ChatPanel from '../components/ChatPanel.jsx'
 import { useAuthStore } from '../stores/authStoreContext.js'
@@ -12,6 +13,7 @@ const ChatPage = () => {
   const token = useAuthStore((state) => state.token)
   const selectedChannelId = useChatStore((state) => state.selectedChannelId)
   const setSelectedChannelId = useChatStore((state) => state.setSelectedChannelId)
+  const openModal = useChatStore((state) => state.openModal)
   const channelsQuery = useQuery({
     queryKey: ['channels'],
     queryFn: ({ signal }) => getChannels(token, signal),
@@ -55,6 +57,7 @@ const ChatPage = () => {
               channels={channels}
               selectedChannelId={selectedChannelId}
               onSelectChannel={setSelectedChannelId}
+              onCreateChannel={() => openModal({ type: 'createChannel' })}
               isPending={channelsQuery.isPending}
               isError={channelsQuery.isError}
             />
@@ -69,6 +72,7 @@ const ChatPage = () => {
             />
           </Box>
         </Flex>
+        <ChannelModals />
       </Stack>
     </Container>
   )

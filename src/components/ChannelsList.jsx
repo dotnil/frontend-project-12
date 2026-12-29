@@ -1,8 +1,18 @@
-import { Button, List, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, List, Stack, Text, Title } from '@mantine/core'
 
-const ChannelsList = ({ channels, selectedChannelId, onSelectChannel, isPending, isError }) => (
+const ChannelsList = ({
+  channels,
+  selectedChannelId,
+  onSelectChannel,
+  onCreateChannel,
+  isPending,
+  isError,
+}) => (
   <Stack>
-    <Title order={2}>Каналы</Title>
+    <Group justify='space-between' wrap='nowrap'>
+      <Title order={2}>Каналы</Title>
+      <Button onClick={onCreateChannel}>+</Button>
+    </Group>
     {isPending && <Text component='output'>Загрузка каналов...</Text>}
     {isError && <Text role='alert'>Не удалось загрузить каналы</Text>}
     {channels?.length === 0 && <Text>Каналов пока нет</Text>}

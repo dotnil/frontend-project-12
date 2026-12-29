@@ -1,23 +1,29 @@
-import { List, Stack, Text, Title } from '@mantine/core'
+import { Button, List, Stack, Text, Title } from '@mantine/core'
 
-const ChannelsList = ({ channels, selectedChannelId, isPending, isError }) => (
+const ChannelsList = ({ channels, selectedChannelId, onSelectChannel, isPending, isError }) => (
   <Stack>
     <Title order={2}>Каналы</Title>
     {isPending && <Text component='output'>Загрузка каналов...</Text>}
     {isError && <Text role='alert'>Не удалось загрузить каналы</Text>}
     {channels?.length === 0 && <Text>Каналов пока нет</Text>}
     {channels?.length > 0 && (
-      <List>
+      <List
+        listStyleType='none'
+        styles={{ itemWrapper: { display: 'block' }, itemLabel: { display: 'block' } }}
+      >
         {channels.map((channel) => (
           <List.Item key={channel.id}>
-            <Text
-              component='span'
-              fw={channel.id === selectedChannelId ? 700 : 400}
-              c={channel.id === selectedChannelId ? 'blue' : undefined}
+            <Button
+              fullWidth
+              justify='flex-start'
+              variant={channel.id === selectedChannelId ? 'light' : 'subtle'}
               aria-current={channel.id === selectedChannelId ? 'true' : undefined}
+              onClick={() => onSelectChannel(channel.id)}
             >
-              # {channel.name}
-            </Text>
+              <Text span size='md' truncate>
+                # {channel.name}
+              </Text>
+            </Button>
           </List.Item>
         ))}
       </List>

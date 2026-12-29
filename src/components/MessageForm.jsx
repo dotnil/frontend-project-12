@@ -6,7 +6,7 @@ import { createMessage } from '../api-client/messages.js'
 import { refreshMessageCache } from '../refreshMessageCache.js'
 import { useAuthStore } from '../stores/authStoreContext.js'
 
-const MessageForm = ({ channelId }) => {
+const MessageForm = ({ channelId, onMessageSent }) => {
   const form = useForm({ mode: 'controlled', initialValues: { body: '' } })
   const inputRef = useRef(null)
   const submitting = useRef(false)
@@ -17,8 +17,9 @@ const MessageForm = ({ channelId }) => {
     mutationFn: (message) => createMessage(token, message),
     networkMode: 'always',
     retry: false,
-    onSuccess: async () => {
+    onSuccess: async (message) => {
       form.reset()
+      onMessageSent(message)
       await refreshMessageCache(queryClient)
     },
     onSettled: () => {

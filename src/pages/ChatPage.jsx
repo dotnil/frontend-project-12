@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Container, Grid, Stack, Title } from '@mantine/core'
+import { Box, Container, Flex, Stack, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { getChannels } from '../api-client/channels.js'
 import { getMessages } from '../api-client/messages.js'
@@ -40,27 +40,35 @@ const ChatPage = () => {
   }, [channels, selectedChannelId, setSelectedChannelId])
 
   return (
-    <Container>
-      <Stack>
+    <Container h='100dvh'>
+      <Stack h='100%' py='md'>
         <Title>Hexlet Chat</Title>
-        <Grid>
-          <Grid.Col span={4}>
+        <Flex direction={{ base: 'column', xs: 'row' }} gap='md' flex={1} mih={0}>
+          <Box
+            w={{ base: '100%', xs: '33.333%' }}
+            mah={{ base: '30%', xs: '100%' }}
+            miw={0}
+            mih={0}
+            style={{ overflowY: 'auto', flexShrink: 0 }}
+          >
             <ChannelsList
               channels={channels}
               selectedChannelId={selectedChannelId}
+              onSelectChannel={setSelectedChannelId}
               isPending={channelsQuery.isPending}
               isError={channelsQuery.isError}
             />
-          </Grid.Col>
-          <Grid.Col span={8}>
+          </Box>
+          <Box flex={1} miw={0} mih={0}>
             <ChatPanel
+              key={activeChannel?.id}
               channel={activeChannel}
               messages={messages}
               isPending={messagesQuery.isPending}
               isError={messagesQuery.isError}
             />
-          </Grid.Col>
-        </Grid>
+          </Box>
+        </Flex>
       </Stack>
     </Container>
   )

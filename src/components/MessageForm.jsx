@@ -3,7 +3,7 @@ import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createMessage } from '../api-client/messages.js'
-import { refreshMessageCache } from '../refreshMessageCache.js'
+import { refreshQueryCache } from '../refreshQueryCache.js'
 import { useAuthStore } from '../stores/authStoreContext.js'
 
 const MessageForm = ({ channelId, onMessageSent }) => {
@@ -20,7 +20,7 @@ const MessageForm = ({ channelId, onMessageSent }) => {
     onSuccess: async (message) => {
       form.reset()
       onMessageSent(message)
-      await refreshMessageCache(queryClient)
+      await refreshQueryCache(queryClient, ['messages'])
     },
     onSettled: () => {
       submitting.current = false

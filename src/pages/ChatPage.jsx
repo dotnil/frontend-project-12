@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Box, Container, Flex, Stack, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { getChannels } from '../api-client/channels.js'
@@ -14,6 +14,8 @@ const ChatPage = () => {
   const selectedChannelId = useChatStore((state) => state.selectedChannelId)
   const setSelectedChannelId = useChatStore((state) => state.setSelectedChannelId)
   const openModal = useChatStore((state) => state.openModal)
+  const activeModal = useChatStore((state) => state.activeModal)
+  const renameMenuButton = useRef(null)
   const channelsQuery = useQuery({
     queryKey: ['channels'],
     queryFn: ({ signal }) => getChannels(token, signal),
@@ -41,6 +43,15 @@ const ChatPage = () => {
     }
   }, [channels, selectedChannelId, setSelectedChannelId])
 
+  useEffect(() => {
+    if (activeModal === null && renameMenuButton.current) {
+      if (renameMenuButton.current.isConnected) {
+        renameMenuButton.current.focus({ preventScroll: true })
+      }
+      renameMenuButton.current = null
+    }
+  }, [activeModal])
+
   return (
     <Container h='100dvh'>
       <Stack h='100%' py='md'>
@@ -58,6 +69,10 @@ const ChatPage = () => {
               selectedChannelId={selectedChannelId}
               onSelectChannel={setSelectedChannelId}
               onCreateChannel={() => openModal({ type: 'createChannel' })}
+              onRenameChannel={(channelId, menuButton) => {
+                renameMenuButton.current = menuButton
+                openModal({ type: 'renameChannel', channelId })
+              }}
               isPending={channelsQuery.isPending}
               isError={channelsQuery.isError}
             />

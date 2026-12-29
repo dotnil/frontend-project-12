@@ -72,7 +72,7 @@ const ChatPage = () => {
             />
           </Box>
         </Flex>
-        <ChannelModals />
+        <ChannelModals channels={channels} />
       </Stack>
     </Container>
   )

@@ -60,7 +60,7 @@ const ChatPanel = ({ channel, messages, isPending, isError }) => {
     <Stack h='100%' mih={0}>
       {channel && (
         <Title order={2} style={{ overflowWrap: 'anywhere' }}>
-          # {channel.name}
+          {channel.name}
         </Title>
       )}
       {channel && messages && <Text>Сообщений: {messages.length}</Text>}

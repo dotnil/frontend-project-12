@@ -14,7 +14,7 @@ export const useChatSocket = (socket) => {
 
     const invalidateMessages = () => refreshQueryCache(queryClient, ['messages'])
     const invalidateChannels = () => refreshQueryCache(queryClient, ['channels'])
-    const refreshOnConnect = () => {
+    const refreshChatCaches = () => {
       invalidateChannels()
       invalidateMessages()
     }
@@ -22,13 +22,15 @@ export const useChatSocket = (socket) => {
     socket.on('newMessage', invalidateMessages)
     socket.on('newChannel', invalidateChannels)
     socket.on('renameChannel', invalidateChannels)
-    socket.on('connect', refreshOnConnect)
+    socket.on('removeChannel', refreshChatCaches)
+    socket.on('connect', refreshChatCaches)
 
     return () => {
       socket.off('newMessage', invalidateMessages)
       socket.off('newChannel', invalidateChannels)
       socket.off('renameChannel', invalidateChannels)
-      socket.off('connect', refreshOnConnect)
+      socket.off('removeChannel', refreshChatCaches)
+      socket.off('connect', refreshChatCaches)
     }
   }, [socket, token, queryClient])
 }

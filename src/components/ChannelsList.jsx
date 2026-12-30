@@ -17,6 +17,8 @@ const ChannelsList = ({
   onSelectChannel,
   onCreateChannel,
   onRenameChannel,
+  onRemoveChannel,
+  createButtonRef,
   isPending,
   isError,
 }) => {
@@ -26,7 +28,9 @@ const ChannelsList = ({
     <Stack>
       <Group justify='space-between' wrap='nowrap'>
         <Title order={2}>Каналы</Title>
-        <Button onClick={onCreateChannel}>+</Button>
+        <Button ref={createButtonRef} onClick={onCreateChannel}>
+          +
+        </Button>
       </Group>
       {isPending && <Text component='output'>Загрузка каналов...</Text>}
       {isError && <Text role='alert'>Не удалось загрузить каналы</Text>}
@@ -67,6 +71,9 @@ const ChannelsList = ({
                       </ActionIcon>
                     </Menu.Target>
                     <Menu.Dropdown>
+                      <Menu.Item onClick={() => onRemoveChannel(channel.id, menuButton.current)}>
+                        Удалить
+                      </Menu.Item>
                       <Menu.Item onClick={() => onRenameChannel(channel.id, menuButton.current)}>
                         Переименовать
                       </Menu.Item>

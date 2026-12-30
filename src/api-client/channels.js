@@ -8,3 +8,6 @@ export const createChannel = (token, channel) =>
 
 export const renameChannel = (token, channelId, channel) =>
   requestJson(channelPath(channelId), { method: 'PATCH', token, body: channel })
+
+export const removeChannel = (token, channelId) =>
+  requestJson(channelPath(channelId), { method: 'DELETE', token })

@@ -15,7 +15,8 @@ const ChatPage = () => {
   const setSelectedChannelId = useChatStore((state) => state.setSelectedChannelId)
   const openModal = useChatStore((state) => state.openModal)
   const activeModal = useChatStore((state) => state.activeModal)
-  const renameMenuButton = useRef(null)
+  const channelMenuButton = useRef(null)
+  const createChannelButton = useRef(null)
   const channelsQuery = useQuery({
     queryKey: ['channels'],
     queryFn: ({ signal }) => getChannels(token, signal),
@@ -30,7 +31,7 @@ const ChatPage = () => {
   const messages = messagesQuery.data?.filter((message) => message.channelId === activeChannel?.id)
 
   useEffect(() => {
-    if (selectedChannelId !== null || !channels) {
+    if (!channels || channels.some((channel) => channel.id === selectedChannelId)) {
       return
     }
 
@@ -38,19 +39,29 @@ const ChatPage = () => {
       channels.find((channel) => channel.name === 'general' && !channel.removable) ??
       channels.find((channel) => !channel.removable)
 
-    if (defaultChannel) {
-      setSelectedChannelId(defaultChannel.id)
+    const defaultChannelId = defaultChannel?.id ?? null
+    if (selectedChannelId !== defaultChannelId) {
+      setSelectedChannelId(defaultChannelId)
     }
   }, [channels, selectedChannelId, setSelectedChannelId])
 
   useEffect(() => {
-    if (activeModal === null && renameMenuButton.current) {
-      if (renameMenuButton.current.isConnected) {
-        renameMenuButton.current.focus({ preventScroll: true })
+    if (activeModal === null && channelMenuButton.current) {
+      if (
+        !channelMenuButton.current.isConnected &&
+        selectedChannelId !== null &&
+        !channels?.some((channel) => channel.id === selectedChannelId)
+      ) {
+        return
       }
-      renameMenuButton.current = null
+
+      const focusTarget = channelMenuButton.current.isConnected
+        ? channelMenuButton.current
+        : createChannelButton.current
+      focusTarget?.focus({ preventScroll: true })
+      channelMenuButton.current = null
     }
-  }, [activeModal])
+  }, [activeModal, channels, selectedChannelId])
 
   return (
     <Container h='100dvh'>
@@ -69,9 +80,14 @@ const ChatPage = () => {
               selectedChannelId={selectedChannelId}
               onSelectChannel={setSelectedChannelId}
               onCreateChannel={() => openModal({ type: 'createChannel' })}
+              createButtonRef={createChannelButton}
               onRenameChannel={(channelId, menuButton) => {
-                renameMenuButton.current = menuButton
+                channelMenuButton.current = menuButton
                 openModal({ type: 'renameChannel', channelId })
+              }}
+              onRemoveChannel={(channelId, menuButton) => {
+                channelMenuButton.current = menuButton
+                openModal({ type: 'removeChannel', channelId })
               }}
               isPending={channelsQuery.isPending}
               isError={channelsQuery.isError}

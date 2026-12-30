@@ -3,10 +3,10 @@ import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createMessage } from '../api-client/messages.js'
-import { refreshMessageCache } from '../refreshMessageCache.js'
+import { refreshQueryCache } from '../refreshQueryCache.js'
 import { useAuthStore } from '../stores/authStoreContext.js'
 
-const MessageForm = ({ channelId }) => {
+const MessageForm = ({ channelId, onMessageSent }) => {
   const form = useForm({ mode: 'controlled', initialValues: { body: '' } })
   const inputRef = useRef(null)
   const submitting = useRef(false)
@@ -17,9 +17,10 @@ const MessageForm = ({ channelId }) => {
     mutationFn: (message) => createMessage(token, message),
     networkMode: 'always',
     retry: false,
-    onSuccess: async () => {
+    onSuccess: async (message) => {
       form.reset()
-      await refreshMessageCache(queryClient)
+      onMessageSent(message)
+      await refreshQueryCache(queryClient, ['messages'])
     },
     onSettled: () => {
       submitting.current = false

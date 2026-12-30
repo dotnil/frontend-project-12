@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -7,7 +7,7 @@ import { validateChannelName } from '../validateChannelName.js'
 import { useAuthStore } from '../stores/authStoreContext.js'
 import { useChatStore } from '../stores/chatStoreContext.js'
 
-const CreateChannelModal = ({ opened, channels }) => {
+const CreateChannelModal = ({ channels }) => {
   const token = useAuthStore((state) => state.token)
   const closeModal = useChatStore((state) => state.closeModal)
   const setSelectedChannelId = useChatStore((state) => state.setSelectedChannelId)
@@ -19,8 +19,7 @@ const CreateChannelModal = ({ opened, channels }) => {
       name: (value) => validateChannelName(value, channels),
     },
   })
-  const { reset: resetForm } = form
-  const { mutate, isPending, isError, error, reset } = useMutation({
+  const { mutate, isPending, isError, error } = useMutation({
     mutationFn: ({ name }) => createChannel(token, { name }),
     networkMode: 'always',
     retry: false,
@@ -52,13 +51,6 @@ const CreateChannelModal = ({ opened, channels }) => {
     },
   })
 
-  useEffect(() => {
-    if (!opened) {
-      resetForm()
-      reset()
-    }
-  }, [opened, resetForm, reset])
-
   const handleClose = () => {
     if (!submitting.current && !isPending) {
       closeModal()
@@ -81,7 +73,7 @@ const CreateChannelModal = ({ opened, channels }) => {
 
   return (
     <Modal
-      opened={opened}
+      opened
       onClose={handleClose}
       title='Добавить канал'
       centered

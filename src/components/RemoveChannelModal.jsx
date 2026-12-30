@@ -76,6 +76,7 @@ const RemoveChannelModal = ({ channelId, channels }) => {
       closeButtonProps={{ 'aria-label': 'Закрыть', disabled: isPending }}
     >
       <Stack>
+        {channel && <Text>Канал: # {channel.name}</Text>}
         <Text>Уверены?</Text>
         {!channel?.removable && <Text role='alert'>Канал недоступен для удаления</Text>}
         {isError && (

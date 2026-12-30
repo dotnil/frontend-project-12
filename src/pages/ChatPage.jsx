@@ -15,7 +15,7 @@ const ChatPage = () => {
   const setSelectedChannelId = useChatStore((state) => state.setSelectedChannelId)
   const openModal = useChatStore((state) => state.openModal)
   const activeModal = useChatStore((state) => state.activeModal)
-  const channelMenuButton = useRef(null)
+  const modalTrigger = useRef(null)
   const createChannelButton = useRef(null)
   const channelsQuery = useQuery({
     queryKey: ['channels'],
@@ -46,20 +46,20 @@ const ChatPage = () => {
   }, [channels, selectedChannelId, setSelectedChannelId])
 
   useEffect(() => {
-    if (activeModal === null && channelMenuButton.current) {
+    if (activeModal === null && modalTrigger.current) {
       if (
-        !channelMenuButton.current.isConnected &&
+        !modalTrigger.current.isConnected &&
         selectedChannelId !== null &&
         !channels?.some((channel) => channel.id === selectedChannelId)
       ) {
         return
       }
 
-      const focusTarget = channelMenuButton.current.isConnected
-        ? channelMenuButton.current
+      const focusTarget = modalTrigger.current.isConnected
+        ? modalTrigger.current
         : createChannelButton.current
       focusTarget?.focus({ preventScroll: true })
-      channelMenuButton.current = null
+      modalTrigger.current = null
     }
   }, [activeModal, channels, selectedChannelId])
 
@@ -79,14 +79,17 @@ const ChatPage = () => {
               channels={channels}
               selectedChannelId={selectedChannelId}
               onSelectChannel={setSelectedChannelId}
-              onCreateChannel={() => openModal({ type: 'createChannel' })}
+              onCreateChannel={() => {
+                modalTrigger.current = createChannelButton.current
+                openModal({ type: 'createChannel' })
+              }}
               createButtonRef={createChannelButton}
               onRenameChannel={(channelId, menuButton) => {
-                channelMenuButton.current = menuButton
+                modalTrigger.current = menuButton
                 openModal({ type: 'renameChannel', channelId })
               }}
               onRemoveChannel={(channelId, menuButton) => {
-                channelMenuButton.current = menuButton
+                modalTrigger.current = menuButton
                 openModal({ type: 'removeChannel', channelId })
               }}
               isPending={channelsQuery.isPending}

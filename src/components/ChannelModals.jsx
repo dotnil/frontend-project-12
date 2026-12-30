@@ -8,7 +8,7 @@ const ChannelModals = ({ channels }) => {
 
   return (
     <>
-      <CreateChannelModal opened={activeModal?.type === 'createChannel'} channels={channels} />
+      {activeModal?.type === 'createChannel' && <CreateChannelModal channels={channels} />}
       {activeModal?.type === 'renameChannel' && (
         <RenameChannelModal channelId={activeModal.channelId} channels={channels} />
       )}
